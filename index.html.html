@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Surprise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            color: #333;
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            transition: opacity 0.5s ease;
+        }
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        button {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-family: 'Poppins', sans-serif;
+            background: #fff;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+        }
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        .no-button {
+            position: absolute;
+            transition: all 0.3s ease;
+        }
+        .rewards {
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .rewards.show {
+            opacity: 1;
+        }
+        .buttons.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="error-screen" class="container">
+        <h1>404</h1>
+        <p>Page Not Found</p>
+        <button id="refresh-btn">Refresh</button>
+    </div>
+    <div id="valentine-screen" class="container hidden">
+        <h1>Will you be my Valentine? 💕</h1>
+        <div class="buttons">
+            <button id="yes-btn">YES</button>
+            <button id="no-btn" class="no-button">NO</button>
+        </div>
+        <div id="rewards" class="rewards">
+            <p>Unlimited cuddles - Lifetime supply of bad puns - Mutual pizza stealing rights</p>
+            <p>Effective immediately!</p>
+        </div>
+    </div>
+
+    <script>
+        const errorScreen = document.getElementById('error-screen');
+        const valentineScreen = document.getElementById('valentine-screen');
+        const refreshBtn = document.getElementById('refresh-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const rewards = document.getElementById('rewards');
+        const buttons = document.querySelector('.buttons');
+        const body = document.body;
+
+        let noClickCount = 0;
+        const gradients = [
+            'linear-gradient(135deg, #ff9a9e, #fecfef)',
+            'linear-gradient(135deg, #a8edea, #fed6e3)',
+            'linear-gradient(135deg, #d299c2, #fef9d7)',
+            'linear-gradient(135deg, #f093fb, #f5576c)',
+            'linear-gradient(135deg, #4facfe, #00f2fe)'
+        ];
+
+        refreshBtn.addEventListener('click', () => {
+            errorScreen.classList.add('hidden');
+            valentineScreen.classList.remove('hidden');
+        });
+
+        yesBtn.addEventListener('click', () => {
+            rewards.classList.add('show');
+            setTimeout(() => {
+                buttons.classList.add('hidden');
+            }, 1000);
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+            setTimeout(() => {
+                confetti.reset();
+            }, 5000);
+        });
+
+        noBtn.addEventListener('click', () => {
+            noClickCount++;
+            // Change background
+            const randomGradient = gradients[Math.floor(Math.random() * gradients.length)];
+            body.style.background = randomGradient;
+
+            // Jump to random position
+            const maxX = window.innerWidth - noBtn.offsetWidth;
+            const maxY = window.innerHeight - noBtn.offsetHeight;
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+
+            // After two clicks, change emoji (assuming to a sad one)
+            if (noClickCount >= 2) {
+                const h1 = valentineScreen.querySelector('h1');
+                h1.textContent = 'Will you be my Valentine? 😢';
+            }
+        });
+    </script>
+</body>
+</html>
